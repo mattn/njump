@@ -36,6 +36,8 @@ type Settings struct {
 	LaraAccessKeyID     string `envconfig:"LARA_ACCESS_KEY_ID"`
 	LaraAccessKeySecret string `envconfig:"LARA_ACCESS_KEY_SECRET"`
 
+	BlockedUserAgents []string `envconfig:"BLOCKED_USER_AGENTS"`
+
 	TrustedPubKeysHex []string `envconfig:"TRUSTED_PUBKEYS"`
 	trustedPubKeys    []nostr.PubKey
 }
@@ -82,6 +84,8 @@ func main() {
 	if s.CacheMaxEvents < 0 {
 		log.Fatal().Int("value", s.CacheMaxEvents).Msg("CACHE_MAX_EVENTS must not be negative")
 	}
+
+	s.BlockedUserAgents = cleanUserAgents(s.BlockedUserAgents)
 
 	// eventstore and nostr system
 	defer initSystem()()
