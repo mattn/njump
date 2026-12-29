@@ -32,6 +32,7 @@ type Settings struct {
 	ClientsConfigPath   string `envconfig:"CLIENTS_CONFIG_PATH"`
 	MediaAlertAPIKey    string `envconfig:"MEDIA_ALERT_API_KEY"`
 	ErrorLogPath        string `envconfig:"ERROR_LOG_PATH" default:"/tmp/njump-errors.jsonl"`
+	PprofAddr           string `envconfig:"PPROF_ADDR"`
 	CacheRetentionDays  int    `envconfig:"CACHE_RETENTION_DAYS" default:"13"`
 	CacheMaxEvents      int    `envconfig:"CACHE_MAX_EVENTS" default:"500000"`
 	LaraAccessKeyID     string `envconfig:"LARA_ACCESS_KEY_ID"`
@@ -171,6 +172,9 @@ func main() {
 	// initialize routines
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
+	if s.PprofAddr != "" {
+		go servePprof(s.PprofAddr)
+	}
 	go updateArchives(ctx)
 	go deleteOldCachedEvents(ctx, s.CacheRetentionDays, s.CacheMaxEvents)
 	go outboxHintsFileLoaderSaver(ctx)
