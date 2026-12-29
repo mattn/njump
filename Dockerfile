@@ -26,6 +26,13 @@ WORKDIR /app
 COPY --link . .
 RUN go mod download
 
+# Stop leaking memory on every failed connection to a relay. Remove this when
+# fiatjaf.com/nostr has the fix.
+RUN cp -r "$(go list -m -f '{{.Dir}}' fiatjaf.com/nostr)" /nostr && \
+    chmod -R u+w /nostr && \
+    patch -d /nostr -p1 < patches/nostr-close-failed-relay.patch && \
+    go mod edit -replace fiatjaf.com/nostr=/nostr
+
 # Copy minified Tailwind CSS bundle
 COPY --from=tailwindbuilder /app/tailwind/tailwind-bundle.min.css ./static/tailwind-bundle.min.css
 

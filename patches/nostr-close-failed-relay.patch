@@ -1,0 +1,14 @@
+diff --git a/pool.go b/pool.go
+index 2e18fa1..d8ce92f 100644
+--- a/pool.go
++++ b/pool.go
+@@ -156,6 +156,9 @@ func (pool *Pool) EnsureRelay(url string) (*Relay, error) {
+ 	// try to connect
+ 	// we use this ctx here so when the pool dies everything dies
+ 	if err := relay.Connect(pool.Context); err != nil {
++		// release the goroutine started by NewRelay(), and the relay with it
++		relay.close(err)
++
+ 		if pool.penaltyBox != nil {
+ 			// putting relay in penalty box
+ 			pool.penaltyBox.Compute(nm, func(v [2]float64, loaded bool) (newV [2]float64, delete bool) {
